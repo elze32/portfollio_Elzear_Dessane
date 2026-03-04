@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio | Sound Designer</title>
+
+    <script src="https://unpkg.com/lenis@1.1.2/dist/lenis.min.js"></script>
+
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --text: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none;
+        }
+
+        body {
+            background-color: #000;
+            color: var(--text);
+            font-family: 'Inter', -apple-system, sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* GRAIN DE PELLICULE - PLACÉ EN ARRIÈRE PLAN */
+        #noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.05;
+            background: url('data:image/svg+xml;utf8,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)"/%3E%3C/svg%3E');
+        }
+
+        /* CURSEUR DÉLICAT ET ÉLÉGANT */
+        #cursor {
+            width: 8px;
+            height: 8px;
+            background: white;
+            border: 1px solid transparent;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: difference;
+            transform: translate(-50%, -50%);
+            transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1), height 0.4s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.4s ease, border 0.4s ease;
+        }
+
+            #cursor.hover-mode {
+                width: 60px;
+                height: 60px;
+                background: transparent;
+                border: 1px solid rgba(255, 255, 255, 0.8);
+            }
+
+        /* NAVIGATION FIXE HAUT */
+        #top-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            padding: 40px 5vw;
+            display: flex;
+            justify-content: space-between;
+            z-index: 100;
+            pointer-events: none;
+            mix-blend-mode: difference;
+        }
+
+        .nav-brand {
+            font-weight: 600;
+            letter-spacing: 3px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            pointer-events: none;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+            .nav-brand.is-visible {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            pointer-events: auto;
+        }
+
+        /* LIENS MAGNÉTIQUES */
+        .magnetic {
+            display: inline-block;
+            transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1), opacity 0.3s ease;
+            padding: 10px; /* Agrandit la zone cliquable/magnétique */
+        }
+
+        .contact-link {
+            color: var(--text);
+            text-decoration: none;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            opacity: 0.6;
+            position: relative;
+        }
+
+            .contact-link:hover {
+                opacity: 1;
+            }
+
+        /* BOUTON RETOUR COMMUN */
+        .back-btn {
+            position: fixed;
+            top: 30px;
+            left: 30px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            opacity: 0.5;
+            z-index: 100;
+        }
+
+            .back-btn:hover {
+                opacity: 1;
+            }
+
+        /* ANIMATION APPARITION TEXTE (REVEAL) */
+        .reveal-wrapper {
+            overflow: hidden;
+            line-height: 1;
+        }
+
+        .reveal-text {
+            display: inline-block;
+            transform: translateY(110%);
+            opacity: 0;
+            animation: slideUpReveal 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideUpReveal {
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .delay-1 {
+            animation-delay: 0.1s;
+        }
+
+        .delay-2 {
+            animation-delay: 0.3s;
+        }
+
+        .delay-3 {
+            animation-delay: 0.4s;
+        }
+
+        .delay-4 {
+            animation-delay: 0.6s;
+        }
+
+        /* STRUCTURE COMMUNE DES SECTIONS */
+        #intro-wrapper, #videos-section, #cinematic-section, #abstract-section, #game-audio-section {
+            position: relative;
+            z-index: 1;
+            width: 100vw;
+            min-height: 100vh;
+            background-color: transparent;
+            transition: opacity 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* --- INTRODUCTION --- */
+        #intro-wrapper {
+            min-height: 250vh;
+            padding-top: 20vh;
+            padding-bottom: 20vh;
+        }
+
+        header {
+            padding: 0 5vw;
+            margin-bottom: 20vh;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        p.subtitle {
+            margin-top: 20px;
+            opacity: 0.6;
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+        }
+
+        .header-title {
+            font-size: clamp(4rem, 15vw, 12rem);
+            font-weight: 800;
+            letter-spacing: -5px;
+            line-height: 0.8;
+            text-transform: uppercase;
+            margin-bottom: 2rem;
+            margin-left: 0;
+        }
+
+        .bio-text {
+            font-size: 1.2rem;
+            font-weight: 300;
+            opacity: 0.8;
+            letter-spacing: 1px;
+            line-height: 1.6;
+            max-width: 600px;
+            margin-left: 0;
+            border-left: 2px solid rgba(255,255,255,0.3);
+            padding-left: 15px;
+        }
+
+        /* --- LE MENU --- */
+        .brutalist-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 10vh;
+            padding: 0 5vw;
+        }
+
+        .menu-item-wrapper {
+            position: relative;
+            width: fit-content;
+        }
+
+        .item-1 {
+            align-self: flex-start;
+            margin-left: 5vw;
+        }
+
+        .item-2 {
+            align-self: flex-end;
+            margin-right: 5vw;
+            text-align: right;
+        }
+
+        .item-3 {
+            align-self: center;
+            margin-left: -10vw;
+        }
+
+        .item-4 {
+            align-self: flex-end;
+            margin-right: 15vw;
+        }
+
+        h2.huge-text {
+            font-size: clamp(2.5rem, 10vw, 8rem);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: -4px;
+            line-height: 0.9;
+            color: transparent;
+            -webkit-text-stroke: 1px rgba(255,255,255,0.4);
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            white-space: nowrap;
+        }
+
+        .menu-item-wrapper:hover h2.huge-text {
+            color: var(--text);
+            -webkit-text-stroke: 0px transparent;
+            transform: skewX(-5deg) scale(1.02);
+        }
+
+        .cta-text {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            opacity: 0;
+            margin-top: 10px;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            font-weight: 400;
+            color: #ff3366;
+        }
+
+        .menu-item-wrapper:hover .cta-text {
+            opacity: 1;
+            transform: translateX(20px);
+        }
+
+        .item-2 .cta-text {
+            transform: translateX(20px);
+        }
+
+        .item-2:hover .cta-text {
+            transform: translateX(-20px);
+        }
+
+        /* SECTION VIDÉOS (Éditorial) */
+        #videos-section {
+            display: none;
+            opacity: 0;
+            padding: 15vh 5vw;
+            flex-direction: column;
+            gap: 15vh;
+        }
+
+        .variations-text-container {
+            width: 85%;
+            max-width: 700px;
+            margin: 0 auto 15vh auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+            .variations-text-container h3, .cinema-text h3 {
+                font-size: 1.2rem;
+                text-transform: uppercase;
+                letter-spacing: 4px;
+                font-weight: 400;
+                margin-bottom: 0.5rem;
+                text-align: center;
+            }
+
+        .section-date, .cinema-date {
+            text-align: center;
+            font-size: 0.75rem;
+            opacity: 0.4;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 3rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 2rem;
+            width: 100%;
+        }
+
+        .variations-text-container p, .cinema-text p {
+            font-size: 1rem;
+            line-height: 2;
+            font-weight: 300;
+            color: #ddd;
+            text-align: justify;
+        }
+
+        .project-card {
+            position: relative;
+            background: #111;
+            overflow: hidden;
+            width: 60%;
+            border-radius: 12px;
+        }
+
+            .project-card:nth-child(odd) {
+                align-self: flex-start;
+                margin-left: 5vw;
+                width: 55%;
+            }
+
+            .project-card:nth-child(even) {
+                align-self: flex-end;
+                margin-right: 5vw;
+                width: 70%;
+            }
+
+            .project-card:nth-child(2) {
+                aspect-ratio: 16/10;
+            }
+
+            .project-card:nth-child(3) {
+                aspect-ratio: 21/9;
+            }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .project-card:hover video {
+            transform: scale(1.05);
+        }
+
+        .project-info {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.4s ease;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .project-card:hover .project-info {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .tag {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            border: 1px solid white;
+            padding: 4px 8px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .project-info h2 {
+            margin-top: 10px;
+            font-size: 2rem;
+            font-weight: 300;
+        }
+
+        .project-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 40%);
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .project-card:hover::after {
+            opacity: 0.4;
+        }
+
+        /* --- SALLE DE PROJECTION --- */
+        #cinematic-section {
+            display: none;
+            opacity: 0;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+        }
+
+        .cinematic-scroll-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            padding: 10vh 0;
+        }
+
+        .cinema-container {
+            height: 85vh;
+            aspect-ratio: 4/5;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            flex-shrink: 0;
+        }
+
+        @keyframes slowZoom {
+            0% {
+                transform: scale(1);
+            }
+
+            100% {
+                transform: scale(1.15);
+            }
+        }
+
+        .cinema-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            animation: slowZoom 30s ease-in-out infinite alternate;
+        }
+
+        .cinema-text {
+            width: 85%;
+            max-width: 700px;
+            margin-top: 12vh;
+            padding-bottom: 10vh;
+        }
+
+            .cinema-text h4 {
+                font-size: 0.85rem;
+                text-transform: uppercase;
+                letter-spacing: 2px;
+                font-weight: 600;
+                margin-top: 3rem;
+                margin-bottom: 1rem;
+                color: #888;
+            }
+
+        #cinematic-audio {
+            display: none;
+        }
+
+        /* --- SECTION ABSTRACT --- */
+        #abstract-section {
+            display: none;
+            opacity: 0;
+        }
+
+        .abstract-video-container {
+            position: sticky;
+            top: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+        }
+
+        #abstract-video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            outline: none;
+            border: none;
+        }
+
+        .abstract-content {
+            position: relative;
+            z-index: 2;
+            width: 100vw;
+            background: linear-gradient(to bottom, transparent, #000 15%, #000 100%);
+            display: flex;
+            justify-content: center;
+            padding-top: 15vh;
+            padding-bottom: 15vh;
+            margin-top: -15vh;
+        }
+
+        /* --- SECTION GAME AUDIO --- */
+        #game-audio-section {
+            display: none;
+            opacity: 0;
+            padding-bottom: 15vh;
+        }
+
+        .game-showcase-container {
+            width: 85%;
+            max-width: 1000px;
+            margin: 0 auto 10vh auto;
+            aspect-ratio: 16/9;
+            background: #111;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+            .game-showcase-container video {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                outline: none;
+            }
+
+        .section-divider {
+            text-align: center;
+            margin: 10vh 0 5vh 0;
+        }
+
+            .section-divider h4 {
+                font-size: 1.5rem;
+                font-weight: 300;
+                text-transform: uppercase;
+                letter-spacing: 4px;
+                color: #fff;
+                opacity: 0.8;
+            }
+
+        .music-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            width: 85%;
+            max-width: 1200px;
+            margin: 0 auto 5vh auto;
+        }
+
+        .music-item {
+            background: linear-gradient(145deg, #1a1a1a, #0d0d0d);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .music-item:hover {
+                transform: translateY(-5px);
+                border-color: rgba(255,255,255,0.4);
+                box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            }
+
+        .sound-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+            width: 85%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .sound-item {
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            padding: 40px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            background: #0a0a0a;
+        }
+
+            .sound-item:hover {
+                background: rgba(255,255,255,0.05);
+                border-color: rgba(255,255,255,0.4);
+                transform: translateY(-5px);
+            }
+
+        .sound-name {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 400;
+            position: relative;
+            z-index: 2;
+        }
+
+        .sound-wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 0%;
+            background: rgba(255,255,255,0.15);
+            transition: height 0.2s ease;
+            z-index: 1;
+        }
+
+        .music-item.playing .sound-wave, .sound-item.playing .sound-wave {
+            height: 100%;
+            background: rgba(255,255,255,0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="noise-overlay"></div>
+    <div id="cursor"></div>
+
+    <nav id="top-nav">
+        <div class="nav-brand">Elzear Dessane <span style="opacity: 0.5; margin-left: 10px;">| Sound Design</span></div>
+        <div class="nav-links">
+            <a href="mailto:elzeardessane@gmail.com" class="contact-link magnetic" onmouseenter="setHover(true)" onmouseleave="setHover(false)">Email</a>
+            <a href="https://www.linkedin.com/in/elzear-dessane-9a25503b2" target="_blank" class="contact-link magnetic" onmouseenter="setHover(true)" onmouseleave="setHover(false)">LinkedIn</a>
+            <a href="LIEN_VERS_TON_CV_PDF_ICI" target="_blank" class="contact-link magnetic" onmouseenter="setHover(true)" onmouseleave="setHover(false)">CV</a>
+        </div>
+    </nav>
+
+    <div id="intro-wrapper">
+        <header>
+            <div class="reveal-wrapper">
+                <p class="subtitle reveal-text delay-1" data-speed="0.08">SOUND DESIGNER & COMPOSITEUR</p>
+            </div>
+
+            <div class="header-title" data-speed="0.05">
+                <div class="reveal-wrapper"><span class="reveal-text delay-2">ELZEAR</span></div>
+                <div class="reveal-wrapper" style="margin-top:-3vw;"><span class="reveal-text delay-3">DESSANE</span></div>
+            </div>
+
+            <div class="reveal-wrapper">
+                <p class="bio-text reveal-text delay-4" data-speed="-0.02">
+                    Apprentissage intensif et évolution technique fulgurante depuis septembre 2025.<br>
+                    Une capacité d'adaptation radicale au service de la création sonore interactive et linéaire.
+                </p>
+            </div>
+        </header>
+
+        <section class="brutalist-menu">
+            <div class="menu-item-wrapper item-1" data-speed="0.1" onclick="revealVideos()" onmouseenter="setHover(true)" onmouseleave="setHover(false)">
+                <h2 class="huge-text">Ré-instrumentation</h2>
+                <div class="cta-text">Début Février 2026</div>
+            </div>
+
+            <div class="menu-item-wrapper item-2" data-speed="-0.15" onclick="revealCinematic()" onmouseenter="setHover(true)" onmouseleave="setHover(false)">
+                <h2 class="huge-text">Musique à l'image</h2>
+                <div class="cta-text">Entrer en salle de projection</div>
+            </div>
+
+            <div class="menu-item-wrapper item-3" data-speed="0.08" onclick="revealAbstract()" onmouseenter="setHover(true)" onmouseleave="setHover(false)">
+                <h2 class="huge-text">Abstract</h2>
+                <div class="cta-text">Plonger dans l'abysse</div>
+            </div>
+
+            <div class="menu-item-wrapper item-4" data-speed="-0.05" onclick="revealGameAudio()" onmouseenter="setHover(true)" onmouseleave="setHover(false)">
+                <h2 class="huge-text">Game Audio</h2>
+                <div class="cta-text">Explorer les assets interactifs</div>
+            </div>
+        </section>
+    </div>
+
+    <main id="videos-section">
+        <div class="back-btn magnetic" onclick="hideVideos()" onmouseenter="setHover(true)" onmouseleave="setHover(false)">← Retour</div>
+
+        <div class="variations-text-container">
+            <h3>Adaptation & Écosystèmes</h3>
+            <div class="section-date">Début Février 2026</div>
+            <p>Le point de départ de ce projet repose sur une série de séquences vidéo imposées, illustrant des biomes distincts. Le défi consistait à sculpter une identité sonore sur mesure pour chaque environnement. Cette série témoigne également d'une courbe d'apprentissage abrupte, ces pièces ayant été réalisées seulement cinq mois après mes premières expérimentations sonores. Au-delà du simple habillage, il s'agissait d'interpréter l'espace visuel pour en extraire une empreinte acoustique unique, modulant les textures en fonction des caractéristiques de chaque milieu.</p>
+        </div>
+
+        <div class="project-card" onmouseenter="playAudio(this); setHover(true)" onmouseleave="stopAudio(this); setHover(false)">
+            <video loop muted playsinline crossorigin="anonymous">
+                <source src="https://res.cloudinary.com/dvhn02ddj/video/upload/v1771599186/Dessane_Elzear_Mus_Concept_04_MH_Meadow_ufn5dn.mp4#t=0.1" type="video/mp4">
+            </video>
+            <div class="project-info"><span class="tag">Cinematic</span><h2>Meadow</h2></div>
+        </div>
+
+        <div class="project-card" onmouseenter="playAudio(this); setHover(true)" onmouseleave="stopAudio(this); setHover(false)">
+            <video loop muted playsinline crossorigin="anonymous">
+                <source src="https://res.cloudinary.com/dvhn02ddj/video/upload/v1771599026/Dessane_Elzear_Mus_Concept_04_Mountains_dqpvtr.mp4#t=0.1" type="video/mp4">
+            </video>
+            <div class="project-info"><span class="tag">UI Sound Design</span><h2>Mountains</h2></div>
+        </div>
+
+        <div class="project-card" onmouseenter="playAudio(this); setHover(true)" onmouseleave="stopAudio(this); setHover(false)">
+            <video loop muted playsinline crossorigin="anonymous">
+                <source src="https://res.cloudinary.com/dvhn02ddj/video/upload/v1771597253/Dessane_Elzear_Mus_Concept_04_DESERT_igzpo3.mp4#t=0.1" type="video/mp4">
+            </video>
+            <div class="project-info"><span class="tag">Desert</span><h2>Desert</h2></div>
+        </div>
+    </main>
+
+    <section id="cinematic-section">
+        <div class="back-btn magnetic" onclick="closeCinematic()" onmouseenter="setHover(true)" onmouseleave="setHover(false)">← Retour</div>
+        <div class="cinematic-scroll-wrapper">
+            <div class="cinema-container">
+                <img src="https://res.cloudinary.com/dvhn02ddj/image/upload/v1771673883/2A024117-802B-4D77-8BF1-5850A3756871_1_105_c_ba0gne.jpg" alt="Cover du projet">
+                <audio id="cinematic-audio" preload="auto" crossorigin="anonymous">
+                    <source src="https://res.cloudinary.com/dvhn02ddj/video/upload/v1771674021/Dessane_Elzear_TP_compolibre_t6vu63.wav" type="audio/mpeg">
+                </audio>
+            </div>
+
+            <div class="cinema-text">
+                <h3>Vision Artistique & Contraintes</h3>
+                <div class="cinema-date">11 Février 2026</div>
+
+                <h4>Les Restrictions</h4>
+                <p>La conception de cette pièce repose sur une exigence technique stricte. L'intégralité du matériau a été sculptée de toutes pièces, écartant d'emblée tout recours aux banques de sons commerciales. À partir d'une palette sonore exclusive, synthétisée sur mesure et co-créée au sein d'un collectif de concepteurs, le défi consistait à tisser une œuvre de musique concrète singulière, puisant uniquement dans cette matière première inédite.</p>
+
+                <h4>Odyssée Nocturne & Subconscient</h4>
+                <p>Sur le plan narratif, cette architecture sonore explore les méandres de l'inconscient enfantin lors de l'endormissement. En naviguant à travers la complexité des cycles nocturnes — des songes paisibles aux frôlements du cauchemar, jusqu'à l'intensité du sommeil paradoxal —, la matière brute se mue en un récit viscéral. Contrairement au processus de composition classique, c'est cette évolution organique des textures qui a dicté la projection visuelle. L'image finale n'illustre pas la musique ; elle en est l'émanation directe, capturant avec exactitude la bascule entre la candeur de l'enfance et l'inquiétante étrangeté du monde des rêves.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="abstract-section">
+        <div class="back-btn magnetic" onclick="closeAbstract()" onmouseenter="setHover(true)" onmouseleave="setHover(false)">← Retour</div>
+        <div class="abstract-video-container">
+            <video id="abstract-video" loop playsinline controlsList="nodownload">
+                <source src="https://res.cloudinary.com/dvhn02ddj/video/upload/v1771678627/abstrack_sdite_intenet_tl98sb.mp4" type="video/mp4">
+            </video>
+        </div>
+
+        <div class="abstract-content">
+            <div class="cinema-text">
+                <h3>Architecture Sonore & Monolithe</h3>
+                <div class="cinema-date">Novembre 2025</div>
+
+                <h4>La Contrainte : Arturia Pigments</h4>
+                <p>La conception sonore de cette œuvre repose sur un dogme technique absolu : l'utilisation exclusive du synthétiseur logiciel Pigments d'Arturia. Refusant tout empilement de plugins externes ou de samples préexistants, l'intégralité du spectre acoustique a été générée en exploitant uniquement ce moteur hybride. De la synthèse granulaire aux tables d'ondes, cette restriction force une maîtrise radicale de la modulation et du routing interne pour sculpter un espace tridimensionnel à partir d'un seul instrument.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="game-audio-section">
+        <div class="back-btn magnetic" onclick="closeGameAudio()" onmouseenter="setHover(true)" onmouseleave="setHover(false)">← Retour</div>
+        <div class="cinema-text" style="margin-top: 15vh; text-align: center; width: 100%;">
+            <h3>Intégration & Assets Jeu Vidéo</h3>
+            <div class="cinema-date">Gameplay & Sound Design Interactif</div>
+        </div>
+
+        <div class="game-showcase-container" onmouseenter="setHover(true)" onmouseleave="setHover(false)">
+            <video controls playsinline poster="">
+                <source src="METTRE_LE_LIEN_DE_TA_VIDEO_ICI.mp4" type="video/mp4">
+            </video>
+        </div>
+
+        <div class="section-divider"><h4>Original Soundtracks</h4></div>
+        <div class="music-grid">
+            <div class="music-item sound-item" onclick="playGameSound('METTRE_LE_LIEN_DU_SON_ICI_MENU.wav', this)" onmouseenter="setHover(true)" onmouseleave="setHover(false)">
+                <span class="sound-name">Main Menu Theme</span><div class="sound-wave"></div>
+            </div>
+            <div class="music-item sound-item" onclick="playGameSound('METTRE_LE_LIEN_DU_SON_ICI_GAME.wav', this)" onmouseenter="setHover(true)" onmouseleave="setHover(false)">
+                <span class="sound-name">In-Game Exploration</span><div class="sound-wave"></div>
+            </div>
+            <div class="music-item sound-item" onclick="playGameSound('METTRE_LE_LIEN_DU_SON_ICI_BOSS.wav', this)" onmouseenter="setHover(true)" onmouseleave="setHover(false)">
+                <span class="sound-name">Boss Fight Sequence</span><div class="sound-wave"></div>
+            </div>
+        </div>
+
+        <div class="section-divider"><h4>Sound Effects (Sélection)</h4></div>
+        <div class="sound-grid">
+            <div class="sound-item" onclick="playGameSound('METTRE_LE_LIEN_DU_SON_ICI_1.wav', this)" onmouseenter="setHover(true)" onmouseleave="setHover(false)">
+                <span class="sound-name">Tir Lourd</span><div class="sound-wave"></div>
+            </div>
+            <div class="sound-item" onclick="playGameSound('METTRE_LE_LIEN_DU_SON_ICI_2.wav', this)" onmouseenter="setHover(true)" onmouseleave="setHover(false)">
+                <span class="sound-name">Explosion</span><div class="sound-wave"></div>
+            </div>
+            <div class="sound-item" onclick="playGameSound('METTRE_LE_LIEN_DU_SON_ICI_3.wav', this)" onmouseenter="setHover(true)" onmouseleave="setHover(false)">
+                <span class="sound-name">Power-Up</span><div class="sound-wave"></div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // --- 1. INITIALISATION DU SMOOTH SCROLL (LENIS) ---
+        const lenis = new Lenis({
+            duration: 1.5,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
+        });
+
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+
+        // --- 2. GESTION DU MENU HAUT ET PARALLAXE AU SCROLL ---
+        const parallaxElements = document.querySelectorAll('[data-speed]');
+        const navBrand = document.querySelector('.nav-brand');
+
+        window.addEventListener('scroll', () => {
+            const scrollY = window.scrollY;
+
+            if (scrollY > 300) {
+                navBrand.classList.add('is-visible');
+            } else {
+                navBrand.classList.remove('is-visible');
+            }
+
+            if (document.getElementById('intro-wrapper').style.display !== 'none') {
+                parallaxElements.forEach(el => {
+                    const speed = el.getAttribute('data-speed');
+                    el.style.transform = `translateY(${scrollY * speed}px)`;
+                });
+            }
+        });
+
+        // --- 3. EFFET MAGNÉTIQUE SUR LES BOUTONS ---
+        const magnetics = document.querySelectorAll('.magnetic');
+        magnetics.forEach((btn) => {
+            btn.addEventListener('mousemove', (e) => {
+                const position = btn.getBoundingClientRect();
+                const x = e.clientX - position.left - position.width / 2;
+                const y = e.clientY - position.top - position.height / 2;
+                btn.style.transform = `translate(${x * 0.3}px, ${y * 0.5}px)`;
+            });
+            btn.addEventListener('mouseleave', () => {
+                btn.style.transform = 'translate(0px, 0px)';
+            });
+        });
+
+        // --- 4. VARIABLES GLOBALES ET MÉMOIRE DU SCROLL ---
+        let audioCtx;
+        let lowpassFilter;
+        let isCinematicActive = false;
+        let currentGameAudio = new Audio();
+        let lastScrollY = 0;
+
+        // GESTION DU CURSEUR ÉLÉGANT
+        const cursor = document.getElementById('cursor');
+
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+
+            if (isCinematicActive && lowpassFilter && audioCtx) {
+                const fraction = e.clientY / window.innerHeight;
+                const freq = 20000 * Math.pow(200 / 20000, fraction);
+                lowpassFilter.frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.8);
+            }
+        });
+
+        function setHover(isHovering) {
+            if (isHovering) {
+                cursor.classList.add('hover-mode');
+            } else {
+                cursor.classList.remove('hover-mode');
+            }
+        }
+
+        function initAudioAPI() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+                lowpassFilter = audioCtx.createBiquadFilter();
+                lowpassFilter.type = 'lowpass';
+                lowpassFilter.frequency.value = 20000;
+
+                const audioEl = document.getElementById('cinematic-audio');
+                const cinematicSourceNode = audioCtx.createMediaElementSource(audioEl);
+                cinematicSourceNode.connect(lowpassFilter);
+                lowpassFilter.connect(audioCtx.destination);
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        // --- TRANSITIONS D'ÉCRANS AVEC MÉMOIRE DU SCROLL ---
+        function revealVideos() {
+            lastScrollY = window.scrollY;
+            setHover(false); document.getElementById('intro-wrapper').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('intro-wrapper').style.display = 'none'; window.scrollTo(0, 0);
+                const sec = document.getElementById('videos-section');
+                sec.style.display = 'flex'; void sec.offsetWidth; sec.style.opacity = '1';
+            }, 800);
+        }
+
+        function hideVideos() {
+            setHover(false); const sec = document.getElementById('videos-section'); sec.style.opacity = '0';
+            document.querySelectorAll('#videos-section video').forEach(v => { v.muted = true; v.pause(); });
+            setTimeout(() => {
+                sec.style.display = 'none'; const intro = document.getElementById('intro-wrapper');
+                intro.style.display = 'block';
+                window.scrollTo(0, lastScrollY);
+                void intro.offsetWidth; intro.style.opacity = '1';
+            }, 800);
+        }
+
+        function revealCinematic() {
+            lastScrollY = window.scrollY;
+            setHover(false); initAudioAPI(); document.getElementById('intro-wrapper').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('intro-wrapper').style.display = 'none'; window.scrollTo(0, 0);
+                const sec = document.getElementById('cinematic-section');
+                sec.style.display = 'flex'; void sec.offsetWidth; sec.style.opacity = '1';
+                const audioEl = document.getElementById('cinematic-audio');
+                if (audioEl) { isCinematicActive = true; audioEl.currentTime = 0; audioEl.play().catch(e => console.log(e)); }
+            }, 800);
+        }
+
+        function closeCinematic() {
+            setHover(false); const sec = document.getElementById('cinematic-section'); sec.style.opacity = '0';
+            isCinematicActive = false;
+            const audioEl = document.getElementById('cinematic-audio');
+            if (audioEl) { audioEl.pause(); audioEl.currentTime = 0; }
+            if (lowpassFilter && audioCtx) lowpassFilter.frequency.setValueAtTime(20000, audioCtx.currentTime);
+
+            setTimeout(() => {
+                sec.style.display = 'none'; const intro = document.getElementById('intro-wrapper');
+                intro.style.display = 'block';
+                window.scrollTo(0, lastScrollY);
+                void intro.offsetWidth; intro.style.opacity = '1';
+            }, 800);
+        }
+
+        function revealAbstract() {
+            lastScrollY = window.scrollY;
+            setHover(false); document.getElementById('intro-wrapper').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('intro-wrapper').style.display = 'none'; window.scrollTo(0, 0);
+                const sec = document.getElementById('abstract-section');
+                sec.style.display = 'block'; void sec.offsetWidth; sec.style.opacity = '1';
+                const videoEl = document.getElementById('abstract-video');
+                if (videoEl) { videoEl.currentTime = 0; videoEl.play().catch(e => console.log(e)); }
+            }, 800);
+        }
+
+        function closeAbstract() {
+            setHover(false); const sec = document.getElementById('abstract-section'); sec.style.opacity = '0';
+            const videoEl = document.getElementById('abstract-video');
+            if (videoEl) { videoEl.pause(); videoEl.currentTime = 0; }
+            setTimeout(() => {
+                sec.style.display = 'none'; const intro = document.getElementById('intro-wrapper');
+                intro.style.display = 'block';
+                window.scrollTo(0, lastScrollY);
+                void intro.offsetWidth; intro.style.opacity = '1';
+            }, 800);
+        }
+
+        function revealGameAudio() {
+            lastScrollY = window.scrollY;
+            setHover(false); document.getElementById('intro-wrapper').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('intro-wrapper').style.display = 'none'; window.scrollTo(0, 0);
+                const sec = document.getElementById('game-audio-section');
+                sec.style.display = 'block'; void sec.offsetWidth; sec.style.opacity = '1';
+            }, 800);
+        }
+
+        function closeGameAudio() {
+            setHover(false); const sec = document.getElementById('game-audio-section'); sec.style.opacity = '0';
+            currentGameAudio.pause(); currentGameAudio.currentTime = 0;
+            document.querySelectorAll('.sound-item').forEach(el => el.classList.remove('playing'));
+            const gameVideo = sec.querySelector('video'); if (gameVideo) gameVideo.pause();
+            setTimeout(() => {
+                sec.style.display = 'none'; const intro = document.getElementById('intro-wrapper');
+                intro.style.display = 'block';
+                window.scrollTo(0, lastScrollY);
+                void intro.offsetWidth; intro.style.opacity = '1';
+            }, 800);
+        }
+
+        function playGameSound(src, element) {
+            document.querySelectorAll('.sound-item, .music-item').forEach(el => el.classList.remove('playing'));
+            const gameVideo = document.querySelector('#game-audio-section video'); if (gameVideo) gameVideo.pause();
+
+            if (currentGameAudio.src.includes(src) && !currentGameAudio.paused) {
+                currentGameAudio.pause(); return;
+            }
+            element.classList.add('playing'); currentGameAudio.src = src; currentGameAudio.play().catch(e => console.log(e));
+            currentGameAudio.onended = () => { element.classList.remove('playing'); };
+        }
+
+        // --- GESTION PREVIEW VIDEOS ---
+        function playAudio(container) { const video = container.querySelector('video'); video.muted = false; video.currentTime = 0; video.play().catch(e => console.log(e)); }
+        function stopAudio(container) { const video = container.querySelector('video'); video.muted = true; video.pause(); }
+    </script>
+</body>
+</html>
